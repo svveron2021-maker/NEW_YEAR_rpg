@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Останнє диво 2026</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#f5f3df;
+ font-family:Georgia,serif;
+ background:radial-gradient(ellipse at top,#315b47,#102b22 60%,#071711);
+}
+button{font-family:inherit;cursor:pointer}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:12px;gap:8px;max-width:700px;margin:auto;
+}
+.small{
+ background:#244b38;color:white;border:1px solid #9eb67d;
+ border-radius:12px;padding:9px 12px;
+}
+#app{width:94%;max-width:650px;margin:12px auto 35px}
+.screen{
+ display:none;text-align:center;padding:23px 17px;
+ background:#0b211bdc;border:1px solid #8da875;
+ border-radius:20px;box-shadow:0 0 25px #0007;
+}
+.screen.active{display:block;animation:appear .3s}
+@keyframes appear{
+ from{opacity:0;transform:translateY(9px)}
+ to{opacity:1;transform:translateY(0)}
+}
+h1{color:#ead995;font-size:clamp(29px,7vw,43px)}
+h2,h3{color:#e9d995}
+p{font-size:17px;line-height:1.6}
+.gold{color:#f0d986}
+.muted{color:#afc2ae;font-size:13px}
+.story{
+ text-align:left;background:#193a2d;border-left:4px solid #d5bd70;
+ padding:14px;border-radius:10px;margin:16px 0;line-height:1.65;
+}
+.btn{
+ display:block;width:100%;max-width:340px;margin:12px auto;
+ padding:14px;background:linear-gradient(135deg,#477b53,#244c37);
+ color:white;border:1px solid #b4c98e;border-radius:13px;font-size:16px;
+}
+.btn:disabled{opacity:.4}
+.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#e9d995}
+.bar{height:12px;background:#13271f;border-radius:20px;margin:14px 0;overflow:hidden}
+#progress{height:100%;width:0;background:#d9d18a;transition:.3s}
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.place{
+ min-height:100px;border:1px solid #718d65;border-radius:14px;
+ background:#1c402f;color:white;padding:12px;font-size:15px;
+}
+.place span{display:block;font-size:30px;margin-bottom:7px}
+.place.locked{opacity:.35}
+.place.done{border-color:#e4d58b;background:#34543a}
+.memory{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:8px;max-width:420px;margin:18px auto;
+}
+.card{
+ min-height:68px;background:#2b523c;color:white;
+ border:1px solid #a6bd83;border-radius:11px;font-size:27px;
+}
+.card.open,.card.matched{background:#dce1b5;color:#193626}
+.card.matched{opacity:.55}
+.choice{
+ display:block;width:100%;margin:8px 0;padding:12px;
+ border:1px solid #91a97a;border-radius:11px;
+ background:#244b38;color:white;font-size:16px;
+}
+.choice:disabled{opacity:.6}
+.searchgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.object{
+ min-height:75px;font-size:27px;background:#244a36;
+ border:1px solid #78966a;border-radius:12px;color:white;
+}
+.object.found{background:#dce1b5;color:#193626}
+input{
+ width:100%;max-width:280px;padding:13px;margin:10px auto;
+ border-radius:10px;border:1px solid #b6c98e;
+ font-size:18px;text-align:center;
+}
+.elf{font-size:78px;animation:float 2s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-9px)}}
+.reward{
+ border:2px solid #d9c478;border-radius:16px;padding:17px;
+ margin:14px 0;background:linear-gradient(135deg,#294c35,#162e24);
+}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.flake{position:absolute;top:-20px;color:white;opacity:.65;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#feedback{min-height:25px;color:#e9d995}
+footer{text-align:center;color:#8da28c;font-size:12px;padding:15px}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+
+<header>
+ <button class="small" onclick="toggleSound()" id="soundButton">♫ Звук: вимкнено</button>
+ <button class="small" onclick="resetGame()">↻ Скинути гру</button>
+</header>
+
+<div id="app">
+
+<!-- ГОЛОВНЕ МЕНЮ -->
+<section class="screen active" id="home">
+ <div style="font-size:65px">❄️🎄✨</div>
+ <h1>Останнє диво 2026</h1>
+ <p class="gold">Новорічна пригода</p>
+ <div class="story">
+ Одне королівство. Згасаюча магія. Загублена ельфійка.
+ І лише один мандрівник може все виправити...
+ </div>
+ <button class="btn" onclick="go('intro')">Почати пригоду ✨</button>
+ <p class="muted">Приготуйся до несподіванок!</p>
+</section>
+
+<!-- ВСТУП -->
+<section class="screen" id="intro">
+ <h2>Королівство Ельдор</h2>
+ <div style="font-size:60px">🏰❄️</div>
+ <p>
+ За далекими засніженими горами існувало королівство Ельдор.
+ Щороку його мешканці запалювали Великий Кристал,
+ який дарував світу новорічну магію.
+ </p>
+ <p>
+ Але цього року сталося щось незвичайне...
+ </p>
+ <div class="story">
+ Великий Кристал почав згасати. Сніг утратив своє сяйво,
+ чарівні вогники потьмяніли, а магічні істоти почали
+ втрачати свої сили.
+ </div>
+ <p>І саме тоді до тебе потрапив загадковий лист...</p>
+ <button class="btn" onclick="go('letter')">Прочитати лист 📜</button>
+</section>
+
+<!-- ЛИСТ -->
+<section class="screen" id="letter">
+ <h2>Загадковий лист</h2>
+ <div style="font-size:48px">📜</div>
+ <div class="story">
+ Привіт, мандрівнику!
+ <br><br>
+ Якщо ти читаєш це, значить, у нас ще є шанс.
+ Магія Ельдору зникає, а я опинилася в небезпеці.
+ <br><br>
+ Щоб урятувати королівство, тобі потрібно знайти
+ загублені магічні кристали. Вони допоможуть
+ відновити Великий Кристал.
+ <br><br>
+ Я чекатиму на тебе. І дуже сподіваюся,
+ що ти не загубишся дорогою!
+ <br><br>
+ <span class="gold">Твоя майбутня знайома ✨</span>
+ </div>
+ <button class="btn" onclick="startAdventure()">Вирушити в дорогу!</button>
+</section>
+
+<!-- МАПА -->
+<section class="screen" id="map">
+ <h2>Мапа Ельдору 🗺️</h2>
+ <p>Пройди випробування, збери кристали й знайди того, хто написав лист.</p>
+ <div class="stats">
+  <span>💎 Кристали: <b id="crystalCount">0</b>/4</span>
+  <span>⭐ Випробування: <b id="taskCount">0</b>/4</span>
+ </div>
+ <div class="bar"><div id="progress"></div></div>
+ <div class="map">
+  <button class="place" id="place0" onclick="openTask(0)">
+   <span>🏡</span>Зимове селище
+  </button>
+  <button class="place locked" id="place1" onclick="openTask(1)">
+   <span>🌲</span>Чарівний ліс
+  </button>
+  <button class="place locked" id="place2" onclick="openTask(2)">
+   <span>🧊</span>Крижана печера
+  </button>
+  <button class="place locked" id="place3" onclick="openTask(3)">
+   <span>🔐</span>Стародавній храм
+  </button>
+  <button class="place locked" id="place4" onclick="openTask(4)">
+   <span>🧝‍♀️</span>Таємничий грот
+  </button>
+ </div>
+ <div class="story">
+ <b>Підказка:</b> кожне випробування відкриває наступну локацію.
+ Твій прогрес автоматично зберігається.
+ </div>
+</section>
+
+<!-- ЗНАЙДИ ПАРУ -->
+<section class="screen" id="memory">
+ <h2>Випробування 1: Магічні символи</h2>
+ <p>Знайди всі шість пар однакових символів!</p>
+ <div class="stats">
+  <span>Ходи: <b id="moves">0</b></span>
+  <span>Пари: <b id="pairs">0</b>/6</span>
+ </div>
+ <div class="memory" id="memoryGrid"></div>
+ <div id="memoryMessage" class="gold"></div>
+ <button class="btn" onclick="startMemory()">Перемішати ↻</button>
+ <button class="btn" onclick="go('map')">← На мапу</button>
+</section>
+
+<!-- ЗАГАДКИ -->
+<section class="screen" id="riddles">
+ <h2>Випробування 2: Загадки лісу</h2>
+ <p>Лісовий дух перевірить твою кмітливість.</p>
+ <div class="stats">
+  <span>Загадка: <b id="riddleNumber">1</b>/5</span>
+  <span>Правильно: <b id="riddleScore">0</b></span>
+ </div>
+ <div class="story">
+  <h3 id="riddleQuestion"></h3>
+  <div id="riddleChoices"></div>
+ </div>
+ <div id="riddleMessage"></div>
+ <button class="btn" onclick="go('map')">← На мапу</button>
+</section>
+
+<!-- ПОШУК ПРЕДМЕТІВ -->
+<section class="screen" id="search">
+ <h2>Випробування 3: Загублені предмети</h2>
+ <p>У крижаній печері заховали три магічні предмети. Знайди їх!</p>
+ <div class="stats">Знайдено: <b id="foundCount">0</b>/3</div>
+ <div class="searchgrid" id="searchGrid"></div>
+ <div id="searchMessage"></div>
+ <button class="btn" onclick="go('map')">← На мапу</button>
+</section>
+
+<!-- МАГІЧНИЙ КОД -->
+<section class="screen" id="code">
+ <h2>Випробування 4: Магічний замок</h2>
+ <div style="font-size:55px">🔐</div>
+ <p>На дверях храму написано:</p>
+ <div class="story">
+ «Я рік, у який ми вирушаємо після останніх секунд грудня.
+ Чотири цифри відкриють двері».
+ </div>
+ <input id="codeInput" type="number" placeholder="Введи код">
+ <button class="btn" onclick="checkCode()">Відчинити замок</button>
+ <div id="codeMessage"></div>
+ <button class="btn" onclick="go('map')">← На мапу</button>
+</section>
+
+<!-- МІЛІМ -->
+<section class="screen" id="elf">
+ <h2>Таємничий грот</h2>
+ <div class="elf">🧝‍♀️</div>
+ <h2 class="gold">Мілім!</h2>
+ <div class="story">
+ — О! Нарешті! Я вже думала, що доведеться зустрічати Новий рік тут!
+ <br><br>
+ — Я Мілім! Саме я написала тобі листа.
+ Дякую, що знайшов усі кристали!
+ <br><br>
+ — Але я не можу вибратися звідси сама.
+ Великий Кристал потрібно відновити!
+ </div>
+ <button class="btn" onclick="go('final')">Допомогти Мілім! ✨</button>
+</section>
+
+<!-- ФІНАЛ -->
+<section class="screen" id="final">
+ <h2>Останнє випробування</h2>
+ <div style="font-size:55px">💚✨</div>
+ <p>
+ Перед тобою Великий Кристал. Мілім просить
+ відповісти на одне останнє запитання.
+ </p>
+ <div class="story">
+ <h3>Що робить свято по-справжньому особливим?</h3>
+ <div id="finalChoices">
+  <button class="choice" onclick="finalAnswer(0)">Найдорожчі подарунки</button>
+  <button class="choice" onclick="finalAnswer(1)">Найбільша ялинка</button>
+  <button class="choice" onclick="finalAnswer(2)">Рідні люди, доброта та спільні моменти</button>
+  <button class="choice" onclick="finalAnswer(3)">Кількість святкових страв</button>
+ </div>
+ </div>
+ <div id="finalMessage"></div>
+</section>
+
+<!-- НАГОРОДИ -->
+<section class="screen" id="rewards">
+ <div style="font-size:65px">🎄🌟💚</div>
+ <h1>Ельдор врятовано!</h1>
+ <p>
+ П'ять? Ні — усі магічні кристали засяяли!
+ Їхнє світло повернуло магію королівству.
+ </p>
+ <p>
+ Сніг знову заблищав, вогники запалали,
+ а мешканці Ельдору радісно святкували.
+ </p>
+ <div class="elf">🧝‍♀️</div>
+ <div class="story">
+ — Ти врятував наше свято! — вигукнула Мілім.
+ — І я хочу віддячити тобі. Тримай!
+ </div>
+ <div class="reward">
+  <div style="font-size:50px">💎</div>
+  <h2>Камінь достатку</h2>
+  <p>
+   Цей артефакт можна обміняти на справжню нагороду:
+   <b class="gold">500 гривень!</b>
+  </p>
+ </div>
+ <div class="reward">
+  <div style="font-size:50px">🍀</div>
+  <h2>Артефакт щастя</h2>
+  <p>
+   Нехай 2027 рік принесе тобі мир, здоров'я,
+   щастя, удачу, достаток і безліч чудових моментів!
+  </p>
+ </div>
+ <h2 class="gold">З Новим 2027 роком!</h2>
+ <button class="btn" onclick="go('credits')">Завершити пригоду</button>
+</section>
+
+<section class="screen" id="credits">
+ <div style="font-size:65px">🎁</div>
+ <h1>Дякую за пригоду!</h1>
+ <p>Ця пригода була створена спеціально для тебе.</p>
+ <p class="gold">Нехай наступний рік буде неймовірним!</p>
+ <p class="muted">Створено з любов'ю та краплинкою магії 💚</p>
+</section>
+
+</div>
+<footer>❄️ Королівство Ельдор • 2026–2027 ❄️</footer>
+
+<script>
+/* ЗБЕРЕЖЕННЯ */
+const SAVE_KEY="eldor_adventure_v1";
+let state={
+ completed:[false,false,false,false],
+ started:false,
+ riddleDone:false,
+ searchDone:false,
+ finalDone:false
+};
+
+function load(){
+ try{
+  let data=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(data && Array.isArray(data.completed) && data.completed.length===4){
+   state=data;
+  }
+ }catch(e){}
+}
+function save(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}
+ updateMap();
+}
+function count(){return state.completed.filter(Boolean).length}
+
+function go(id){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);
+ updateMap();
+}
+function startAdventure(){
+ state.started=true;
+ save();
+ go("map");
+}
+function updateMap(){
+ let n=count();
+ document.getElementById("crystalCount").textContent=n;
+ document.getElementById("taskCount").textContent=n;
+ document.getElementById("progress").style.width=(n/4*100)+"%";
+ for(let i=0;i<4;i++){
+  let el=document.getElementById("place"+i);
+  el.classList.toggle("locked",i>n);
+  el.classList.toggle("done",state.completed[i]);
+ }
+ document.getElementById("place4").classList.toggle("locked",n<4);
+ document.getElementById("place4").classList.toggle("done",n===4);
+}
+function openTask(i){
+ if(i===4){
+  if(count()===4)go("elf");
+  else alert("Спершу збери всі чотири кристали!");
+  return;
+ }
+ if(i>count()){
+  alert("Ця локація ще закрита! Пройди попереднє випробування.");
+  return;
+ }
+ if(i===0){go("memory");startMemory()}
+ if(i===1){go("riddles");startRiddles()}
+ if(i===2){go("search");startSearch()}
+ if(i===3){go("code")}
+}
+function finishTask(i){
+ if(!state.completed[i]){
+  state.completed[i]=true;
+  save();
+ }
+}
+
+/* ГРА 1: ПАРИ */
+let symbols=["🐱","🎂","🎮","⭐","🎁","🐸"];
+let first=null,second=null,locked=false,moves=0,pairs=0;
+
+function startMemory(){
+ first=null;second=null;locked=false;moves=0;pairs=0;
+ document.getElementById("moves").textContent=0;
+ document.getElementById("pairs").textContent=0;
+ document.getElementById("memoryMessage").textContent="";
+ let deck=[...symbols,...symbols].sort(()=>Math.random()-.5);
+ let grid=document.getElementById("memoryGrid");
+ grid.innerHTML="";
+ deck.forEach((s,i)=>{
+  let b=document.createElement("button");
+  b.className="card";
+  b.textContent="?";
+  b.dataset.symbol=s;
+  b.dataset.index=i;
+  b.onclick=()=>flip(b);
+  grid.appendChild(b);
+ });
+}
+function flip(card){
+ if(locked||card.classList.contains("matched")||card===first)return;
+ card.textContent=card.dataset.symbol;
+ card.classList.add("open");
+ if(!first){first=card;return}
+ second=card;
+ moves++;
+ document.getElementById("moves").textContent=moves;
+ if(first.dataset.symbol===second.dataset.symbol){
+  first.classList.add("matched");
+  second.classList.add("matched");
+  first.classList.remove("open");
+  second.classList.remove("open");
+  first=null;second=null;pairs++;
+  document.getElementById("pairs").textContent=pairs;
+  if(pairs===6){
+   finishTask(0);
+   document.getElementById("memoryMessage").textContent=
+    "✨ Усі пари знайдено! Ти отримав перший кристал!";
+  }
+ }else{
+  locked=true;
+  setTimeout(()=>{
+   first.textContent="?";
+   second.textContent="?";
+   first.classList.remove("open");
+   second.classList.remove("open");
+   first=null;second=null;locked=false;
+  },850);
+ }
+}
+
+/* ГРА 2: ЗАГАДКИ */
+const riddles=[
+ {q:"Без рук, без ніг, а малює на вікні.",a:["Мороз","Вітер","Сніг"],right:0},
+ {q:"Взимку й влітку одним кольором.",a:["Ялинка","Клен","Ромашка"],right:0},
+ {q:"Біле, холодне, з неба летить.",a:["Дощ","Сніг","Листя"],right:1},
+ {q:"Стоїть посеред кімнати, прикрашена вогнями.",a:["Лампа","Ялинка","Шафа"],right:1},
+ {q:"Дванадцять разів б'є, і починається новий рік.",a:["Годинник","Дзвоник","Телефон"],right:0}
+];
+let rIndex=0,rScore=0,rAnswered=false;
+function startRiddles(){
+ rIndex=0;rScore=0;rAnswered=false;
+ document.getElementById("riddleScore").textContent=0;
+ document.getElementById("riddleMessage").textContent="";
+ showRiddle();
+}
+function showRiddle(){
+ let r=riddles[rIndex];
+ document.getElementById("riddleNumber").textContent=rIndex+1;
+ document.getElementById("riddleQuestion").textContent=r.q;
+ let box=document.getElementById("riddleChoices");
+ box.innerHTML="";
+ r.a.forEach((a,i)=>{
+  let b=document.createElement("button");
+  b.className="choice";
+  b.textContent=a;
+  b.onclick=()=>answerRiddle(i);
+  box.appendChild(b);
+ });
+}
+function answerRiddle(i){
+ if(rAnswered)return;
+ rAnswered=true;
+ let r=riddles[rIndex];
+ let buttons=document.querySelectorAll("#riddleChoices button");
+ buttons.forEach(b=>b.disabled=true);
+ if(i===r.right){
+  rScore++;
+  document.getElementById("riddleScore").textContent=rScore;
+  document.getElementById("riddleMessage").textContent="Правильно! ✨";
+ }else{
+  document.getElementById("riddleMessage").textContent=
+   "Цього разу ні! Правильна відповідь: "+r.a[r.right];
+ }
+ let next=document.createElement("button");
+ next.className="btn";
+ next.textContent=rIndex===4?"Завершити випробування":"Наступна загадка →";
+ next.onclick=()=>{
+  rIndex++;
+  rAnswered=false;
+  if(rIndex<5)showRiddle();
+  else{
+   finishTask(1);
+   document.getElementById("riddleQuestion").textContent=
+    "Ти пройшов усі загадки! Твій результат: "+rScore+" із 5.";
+   document.getElementById("riddleChoices").innerHTML="";
+   document.getElementById("riddleMessage").textContent=
+    "Ти отримав другий кристал! 💎";
+   next.remove();
+  }
+ };
+ document.getElementById("riddleChoices").appendChild(next);
+}
+
+/* ГРА 3: ПОШУК */
+let found=0;
+function startSearch(){
+ found=0;
+ document.getElementById("foundCount").textContent=0;
+ document.getElementById("searchMessage").textContent="";
+ let items=["❄️","🧤","🎁","🌲","⭐","🕯️","🔔","🧣","💎"];
+ items.sort(()=>Math.random()-.5);
+ let grid=document.getElementById("searchGrid");
+ grid.innerHTML="";
+ items.forEach((item,i)=>{
+  let b=document.createElement("button");
+  b.className="object";
+  b.textContent="❔";
+  b.dataset.item=item;
+  b.onclick=()=>{
+   if(b.classList.contains("found"))return;
+   if(["🎁","⭐","💎"].includes(item)){
+    b.textContent=item;
+    b.classList.add("found");
+    found++;
+    document.getElementById("foundCount").textContent=found;
+    if(found===3){
+     finishTask(2);
+     document.getElementById("searchMessage").textContent=
+      "Ти знайшов усі предмети! Третій кристал твій! 💎";
+    }
+   }else{
+    b.textContent=item;
+    setTimeout(()=>{if(!b.classList.contains("found"))b.textContent="❔"},650);
+   }
+  };
+  grid.appendChild(b);
+ });
+}
+
+/* ГРА 4: КОД */
+function checkCode(){
+ let value=document.getElementById("codeInput").value.trim();
+ let msg=document.getElementById("codeMessage");
+ if(value==="2027"){
+  finishTask(3);
+  msg.textContent="Замок відчинився! Четвертий кристал знайдено! 💎";
+  document.getElementById("codeInput").disabled=true;
+ }else{
+  msg.textContent="Не той код. Подумай ще! Підказка: 2027 рік.";
+ }
+}
+
+/* ФІНАЛ */
+function finalAnswer(n){
+ let msg=document.getElementById("finalMessage");
+ if(n===2){
+  state.finalDone=true;
+  save();
+  msg.innerHTML="<p class='gold'>Саме так! Великий Кристал засяяв! ✨</p>"+
+   "<button class='btn' onclick='go(\"rewards\")'>Побачити фінал і нагороди 🎁</button>";
+  document.querySelectorAll("#finalChoices button").forEach(b=>b.disabled=true);
+ }else{
+  msg.textContent="Мілім: «Хмм... Подумай ще раз!»";
+ }
+}
+
+/* ЗАХИСТ ВІД ВИПАДКОВОГО СКИДАННЯ */
+function resetGame(){
+ if(confirm("Точно почати пригоду спочатку? Увесь прогрес буде стерто.")){
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  location.reload();
+ }
+}
+
+/* ЗВУКОВИЙ ПЕРЕМИКАЧ */
+let soundOn=false;
+let audioContext=null;
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("soundButton").textContent=
+  soundOn?"♫ Звук: увімкнено":"♫ Звук: вимкнено";
+ if(soundOn){
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(AC){
+    audioContext=audioContext||new AC();
+    if(audioContext.state==="suspended")audioContext.resume();
+   }
+  }catch(e){}
+ }
+}
+
+/* СНІГ */
+function makeSnow(){
+ let box=document.getElementById("snow");
+ for(let i=0;i<35;i++){
+  let f=document.createElement("span");
+  f.className="flake";
+  f.textContent="❄";
+  f.style.left=Math.random()*100+"%";
+  f.style.fontSize=(8+Math.random()*13)+"px";
+  f.style.animationDuration=(6+Math.random()*10)+"s";
+  f.style.animationDelay=(-Math.random()*12)+"s";
+  box.appendChild(f);
+ }
+}
+
+load();
+makeSnow();
+updateMap();
+</script>
+</body>
+</html>
